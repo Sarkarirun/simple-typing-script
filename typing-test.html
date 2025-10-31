@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .info {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .sample-text {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 16px;
+            color: #333;
+            border-left: 4px solid #667eea;
+        }
+
+        .typed-area {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea.correct {
+            border-color: #4caf50;
+            background-color: #f1f8f4;
+        }
+
+        textarea.incorrect {
+            border-color: #f44336;
+            background-color: #fef5f5;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-item {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .result-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .restart-btn {
+            margin-top: 15px;
+            background: #764ba2;
+        }
+
+        .restart-btn:hover {
+            background: #653a8a;
+        }
+
+        .progress-bar {
+            height: 3px;
+            background: #ddd;
+            border-radius: 2px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⌨️ Typing Speed Test</h1>
+        <div class="info">Type the paragraph below to test your typing speed</div>
+
+        <div class="timer">Time: <span id="timer">0</span>s</div>
+
+        <div class="sample-text">
+            The quick brown fox jumps over the lazy dog. This pangram contains every letter of the English alphabet at least once. Typing practice helps improve your speed and accuracy. Try to match the text below as accurately as possible without making mistakes. Focus on both speed and precision as you type the entire paragraph.
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="typed-area">
+            <label for="textInput">Type here:</label>
+            <textarea id="textInput" placeholder="Start typing..."></textarea>
+        </div>
+
+        <button id="submitBtn" onclick="submitTest()">Submit & Get Results</button>
+
+        <div class="results" id="results">
+            <h2 style="margin-bottom: 20px; color: #333;">📊 Your Results</h2>
+            <div class="result-item">
+                <span class="result-label">Time Taken:</span>
+                <span class="result-value" id="timeResult">0s</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Words Per Minute (WPM):</span>
+                <span class="result-value" id="wpmResult">0</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Accuracy:</span>
+                <span class="result-value" id="accuracyResult">0%</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Characters Typed:</span>
+                <span class="result-value" id="charResult">0</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Errors:</span>
+                <span class="result-value" id="errorResult">0</span>
+            </div>
+            <button class="restart-btn" onclick="restartTest()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const sampleText = "The quick brown fox jumps over the lazy dog. This pangram contains every letter of the English alphabet at least once. Typing practice helps improve your speed and accuracy. Try to match the text below as accurately as possible without making mistakes. Focus on both speed and precision as you type the entire paragraph.";
+        let startTime = null;
+        let timerInterval = null;
+        let testSubmitted = false;
+
+        const textInput = document.getElementById('textInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const timerDisplay = document.getElementById('timer');
+        const resultsDiv = document.getElementById('results');
+        const progressFill = document.getElementById('progressFill');
+
+        textInput.addEventListener('input', function() {
+            if (!startTime && this.value.length > 0) {
+                startTimer();
+            }
+            updateProgress();
+            validateInput();
+        });
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                timerDisplay.textContent = elapsed;
+            }, 100);
+        }
+
+        function updateProgress() {
+            const typed = textInput.value.length;
+            const progress = (typed / sampleText.length) * 100;
+            progressFill.style.width = Math.min(progress, 100) + '%';
+        }
+
+        function validateInput() {
+            const typed = textInput.value;
+            let hasError = false;
+            for (let i = 0; i < typed.length; i++) {
+                if (typed[i] !== sampleText[i]) {
+                    hasError = true;
+                    break;
+                }
+            }
+            
+            if (typed.length > 0) {
+                textInput.classList.toggle('incorrect', hasError);
+                textInput.classList.toggle('correct', !hasError);
+            }
+        }
+
+        function submitTest() {
+            testSubmitted = true;
+            clearInterval(timerInterval);
+            
+            const typed = textInput.value;
+            const timeTaken = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+            
+            // Calculate accuracy
+            let correctChars = 0;
+            for (let i = 0; i < Math.min(typed.length, sampleText.length); i++) {
+                if (typed[i] === sampleText[i]) {
+                    correctChars++;
+                }
+            }
+            const accuracy = Math.round((correctChars / sampleText.length) * 100);
+            
+            // Calculate WPM (average word length is 5 characters)
+            const words = typed.length / 5;
+            const minutes = Math.max(timeTaken / 60, 0.1); // At least 0.1 minute to avoid division by near zero
+            const wpm = Math.round(words / minutes);
+            
+            // Errors
+            const errors = typed.length - correctChars;
+            
+            // Display results
+            document.getElementById('timeResult').textContent = timeTaken + 's';
+            document.getElementById('wpmResult').textContent = wpm;
+            document.getElementById('accuracyResult').textContent = accuracy + '%';
+            document.getElementById('charResult').textContent = typed.length;
+            document.getElementById('errorResult').textContent = errors;
+            
+            resultsDiv.classList.add('show');
+            textInput.disabled = true;
+            submitBtn.disabled = true;
+        }
+
+        function restartTest() {
+            // Reset variables
+            startTime = null;
+            testSubmitted = false;
+            clearInterval(timerInterval);
+            
+            // Clear display
+            textInput.value = '';
+            textInput.disabled = false;
+            textInput.classList.remove('correct', 'incorrect');
+            submitBtn.disabled = false;
+            timerDisplay.textContent = '0';
+            progressFill.style.width = '0%';
+            resultsDiv.classList.remove('show');
+        }
+    </script>
+</body>
+</html>
